@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mal — Murabaha Auto Finance (Prototype · Option B)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+  :root{--emerald:#2A1E5C;--emerald2:#3A2A7A;--green:#6D4AEF;--gold:#6D4AEF;--goldsoft:#C9B6F5;
+    --ivory:#F3F4FB;--card:#fff;--char:#16161F;--muted:#5B6473;--line:#D3DAEA;--risk:#C95E80;--ok:#2E9E6E;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:#211748;font-family:Poppins,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--char);
+    display:flex;justify-content:center;padding:18px;min-height:100vh;}
+  .phone{width:432px;max-width:100%;background:var(--ivory);border-radius:26px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;}
+  header{background:linear-gradient(135deg,#2A1E5C 0%,#4B33C7 55%,#6D4AEF 100%);color:#fff;padding:16px 18px 14px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .logo{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;
+    font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;}
+  .brand h1{font-size:16px;margin:0;font-weight:700;}
+  .brand .sub{font-size:10.5px;color:var(--goldsoft);letter-spacing:.5px;}
+  .badge{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;font-size:9px;font-weight:800;
+    padding:3px 8px;border-radius:20px;letter-spacing:.5px;}
+  /* stepper */
+  .stepper{position:sticky;top:0;background:var(--ivory);padding:10px 12px 8px;border-bottom:1px solid var(--line);
+    display:flex;gap:2px;z-index:9;}
+  .step{flex:1;text-align:center;font-size:8px;font-weight:700;color:#A6AEC2;letter-spacing:.2px;position:relative;}
+  .step .dot{width:20px;height:20px;border-radius:50%;background:#D8DEEC;color:#fff;margin:0 auto 3px;
+    display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;transition:.3s;}
+  .step.done .dot{background:var(--green);} .step.done{color:var(--char);}
+  .step.cur .dot{background:#6D4AEF;box-shadow:0 0 0 3px #E0D7FB;} .step.cur{color:#4B33C7;}
+  .scroll{height:648px;overflow-y:auto;padding:14px;}
+  .msg{background:var(--card);border:1px solid var(--line);border-radius:14px;border-top-left-radius:4px;
+    padding:11px 13px;margin:0 0 12px;font-size:13.5px;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .msg .who{font-size:10px;font-weight:800;color:var(--green);letter-spacing:1px;margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+  .who .dot{width:14px;height:14px;border-radius:50%;background:var(--emerald);color:#fff;font-size:9px;
+    display:flex;align-items:center;justify-content:center;font-weight:800;}
+  label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:9px 0 4px;letter-spacing:.3px;}
+  input,select{width:100%;padding:10px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;
+    background:#fff;color:var(--char);}
+  input:focus,select:focus{outline:none;border-color:var(--green);}
+  .row{display:flex;gap:9px;}.row>div{flex:1 1 0;min-width:0;}
+  .seg{display:flex;gap:6px;}
+  .seg button{flex:1 1 0;min-width:0;padding:9px;border:1.5px solid var(--line);background:#fff;border-radius:9px;font-size:13px;
+    font-weight:600;color:var(--char);cursor:pointer;}
+  .seg button.on{background:var(--emerald);color:#fff;border-color:var(--emerald);}
+  .cta{width:100%;margin-top:14px;padding:13px;background:var(--gold);color:#fff;border:none;
+    border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.3px;}
+  .cta:active{transform:translateY(1px);}
+  .hidden{display:none;}
+  /* AECB loader */
+  .loader{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 15px;margin-bottom:12px;text-align:center;}
+  .loader .t{font-size:13px;font-weight:700;color:var(--emerald);}
+  .loader .s{font-size:11px;color:var(--muted);margin-top:3px;}
+  .loader .bar{height:6px;background:#E7E2F7;border-radius:4px;overflow:hidden;margin-top:11px;}
+  .loader .bar>i{display:block;height:100%;background:linear-gradient(90deg,#6D4AEF,#8B6EF2);width:0;border-radius:4px;animation:load 1.25s ease forwards;}
+  @keyframes load{to{width:100%}}
+  .aecbchip{display:inline-flex;align-items:center;gap:6px;background:#E7E2F7;color:#4B33C7;font-weight:700;
+    font-size:11px;padding:4px 11px;border-radius:20px;margin-bottom:10px;}
+  /* recommend */
+  .rec{background:linear-gradient(135deg,#2A1E5C,#4B33C7);color:#fff;border-radius:14px;padding:13px 15px;margin-bottom:12px;}
+  .rec h4{margin:0 0 4px;color:#F6B488;font-size:11.5px;letter-spacing:1px;display:flex;align-items:center;gap:6px;}
+  .rec .plan{font-size:14.5px;font-weight:800;margin:3px 0;}
+  .rec p{margin:5px 0 0;font-size:12px;color:#E4E7F4;line-height:1.45;}
+  .rec button{background:#F6B488;color:#2A1E5C;border:none;border-radius:8px;padding:7px 13px;font-weight:800;font-size:12px;cursor:pointer;margin-top:9px;}
+  /* offer */
+  .offer{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+  .offer .top{background:var(--emerald);color:#fff;padding:13px 15px;}
+  .offer .top .ttl{font-size:15px;font-weight:800;}
+  .offer .top .st{font-size:11px;color:var(--goldsoft);}
+  .offer .body{padding:14px 15px;}
+  .big{font-size:30px;color:var(--emerald);font-weight:800;line-height:1;}
+  .big small{font-size:13px;color:var(--muted);font-weight:600;}
+  .tkline{font-size:11px;color:var(--green);font-weight:700;margin-top:3px;}
+  .sliders{background:#F1EFFA;border-radius:12px;padding:12px 13px;margin:12px 0;}
+  .sliders .sl{margin-bottom:10px;}.sliders .sl:last-child{margin-bottom:0;}
+  .sliders .slh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;}
+  input[type=range]{accent-color:var(--gold);padding:0;width:100%;}
+  .takaful{display:flex;align-items:center;justify-content:space-between;background:#F1EFFA;border-radius:10px;padding:9px 12px;margin:10px 0;font-size:12px;}
+  .takaful .lab b{color:var(--emerald);} .takaful .lab span{color:var(--muted);font-size:10.5px;display:block;}
+  .sw{width:42px;height:24px;border-radius:14px;background:#CfcDDE;position:relative;cursor:pointer;flex:none;transition:.2s;border:none;}
+  .sw.on{background:var(--green);} .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;}
+  .sw.on::after{left:21px;}
+  .dbr{margin:10px 0;}
+  .dbr .bar{height:12px;background:#E7E2F7;border-radius:7px;overflow:hidden;position:relative;}
+  .dbr .fill{height:100%;width:0;transition:width .25s, background .25s;}
+  .dbr .cap{position:absolute;left:100%;top:-2px;height:16px;width:2px;background:var(--risk);}
+  .dbr .lab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:3px;}
+  .li{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #EEEAFA;}
+  .li.tot{border-bottom:none;font-weight:800;color:var(--emerald);font-size:14px;padding-top:8px;}
+  .brk{margin:12px 0 4px;border-top:1px dashed var(--line);}
+  .nudge{background:#FBEAF1;border:1px solid #ECC6D6;border-left:4px solid var(--risk);border-radius:10px;padding:11px 12px;font-size:12.5px;margin-bottom:12px;}
+  .nudge h4{margin:0 0 5px;font-size:12.5px;color:var(--risk);}
+  .nudge .fix{background:#fff;border:1px solid #ECC6D6;border-radius:8px;padding:7px 9px;margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .nudge .fix button{background:var(--emerald);color:#fff;border:none;border-radius:7px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .ok{background:#E9F2EC;border:1px solid #BcdCc7;border-left:4px solid var(--ok);border-radius:10px;padding:9px 12px;font-size:12.5px;color:#1d5a3d;margin-bottom:12px;font-weight:600;}
+  .settle{background:#F1EFFA;border-radius:12px;padding:11px 13px;margin-bottom:12px;}
+  .settle h4{margin:0 0 7px;font-size:12px;color:var(--emerald);}
+  .settle .res{display:flex;justify-content:space-between;font-size:12px;padding:3px 0;}
+  .settle .res b{color:var(--char);}
+  .settle .ib{color:var(--ok);font-weight:700;}
+  .sharia{background:var(--emerald);color:#fff;border-radius:14px;padding:13px 15px;margin-bottom:12px;}
+  .sharia h3{margin:0 0 8px;font-size:13px;color:var(--goldsoft);letter-spacing:.5px;}
+  .gate{display:flex;gap:9px;font-size:12px;padding:6px 0;border-bottom:1px solid #3A2A7A;align-items:flex-start;}
+  .gate:last-child{border-bottom:none;} .gate .ck{color:var(--goldsoft);font-weight:800;}
+  .reason{font-size:11.5px;color:var(--muted);background:#EEEAFA;border-radius:9px;padding:9px 11px;margin-bottom:12px;white-space:pre-line;}
+  .reason b{color:var(--emerald);}
+  .foot{font-size:10px;color:var(--muted);text-align:center;padding:6px 10px 12px;}
+  .pill{display:inline-block;background:var(--goldsoft);color:#4B33C7;font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;margin-bottom:8px;}
+  a.link{color:var(--green);cursor:pointer;font-size:11.5px;font-weight:700;text-decoration:underline;}
+</style></head>
+<body>
+<div class="phone">
+  <header><div class="brand">
+    <div class="logo">م</div>
+    <div><h1>Mal</h1><div class="sub">AI-native · Sharia-compliant</div></div>
+    <div class="badge">OPTION B · MURABAHA</div>
+  </div></header>
+
+  <div class="stepper" id="stepper">
+    <div class="step cur" data-s="0"><div class="dot">1</div>Apply</div>
+    <div class="step" data-s="1"><div class="dot">2</div>Eligibility</div>
+    <div class="step" data-s="2"><div class="dot">3</div>Offer</div>
+    <div class="step" data-s="3"><div class="dot">4</div>Contract</div>
+    <div class="step" data-s="4"><div class="dot">5</div>Disburse</div>
+  </div>
+
+  <div class="scroll" id="scroll">
+    <div class="msg">
+      <div class="who"><span class="dot">م</span>SARA · MAL ASSISTANT</div>
+      Welcome — I'm <b>Sara</b>. I'll help you finance a car the halal way, through <b>Murabaha</b>:
+      instead of lending you money at interest, <b>Mal buys the car and resells it to you at a fixed, disclosed price</b>
+      you pay in instalments. No interest, ever. Let's see what you qualify for.
+    </div>
+
+    <div class="msg" id="form">
+      <div class="who"><span class="dot">م</span>A FEW DETAILS</div>
+      <span class="pill">UAE residents · v1</span>
+      <div class="row">
+        <div><label>Monthly income (AED)</label><input id="income" type="number" value="18000" inputmode="numeric"></div>
+        <div><label>Existing monthly commitments</label><input id="debts" type="number" value="2000" inputmode="numeric"></div>
+      </div>
+      <label>Car price (AED)</label><input id="price" type="number" value="90000" inputmode="numeric">
+      <div class="row">
+        <div><label>Condition</label>
+          <div class="seg" id="cond">
+            <button data-v="new">New</button>
+            <button data-v="used" class="on">Used</button>
+          </div></div>
+        <div><label>Credit profile <span title="In production this is a live AECB credit-bureau pull">ⓘ</span></label>
+          <select id="band"><option value="excellent">Excellent</option><option value="good" selected>Good</option><option value="fair">Fair</option></select>
+        </div>
+      </div>
+      <button class="cta" onclick="run()">Get my Murabaha offer →</button>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:8px;">Credit profile triggers a simulated <b>AECB</b> pull. Down payment &amp; tenure are optimised for you next — and fully adjustable.</div>
+    </div>
+
+    <div id="result"></div>
+  </div>
+  <div class="foot"><b>Option B — Car Lending (Murabaha)</b> · prototype · figures indicative · final terms subject to Mal's Sharia Supervisory Board &amp; AECB verification</div>
+</div>
+
+<script>
+var cond='used';
+document.querySelectorAll('#cond button').forEach(function(b){
+  b.onclick=function(){document.querySelectorAll('#cond button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cond=b.dataset.v;};
+});
+var RATE={excellent:0.0299,good:0.0399,fair:0.0499};
+var SCORE={excellent:792,good:691,fair:608};
+var fmt=n=>'AED '+Math.round(n).toLocaleString('en-US');
+var monthly=(F,r,T)=>(F + F*r*(T/12))/T;
+var totalProfit=(F,r,T)=>F*r*(T/12);
+var takafulM=P=>Math.round(P*0.03/12/5)*5;
+var state={};
+
+function setStep(i){
+  document.querySelectorAll('#stepper .step').forEach(function(el){
+    var s=+el.dataset.s; el.classList.remove('done','cur');
+    if(s<i)el.classList.add('done'); else if(s===i)el.classList.add('cur');
+  });
+}
+
+function run(){
+  var P=+document.getElementById('price').value||0;
+  var I=+document.getElementById('income').value||0;
+  var D=+document.getElementById('debts').value||0;
+  var band=document.getElementById('band').value;
+  setStep(1);
+  document.getElementById('result').innerHTML =
+    '<div class="loader"><div class="t">Checking your AECB credit profile…</div>'
+    +'<div class="s">Al Etihad Credit Bureau · secure pull with your consent</div>'
+    +'<div class="bar"><i></i></div></div>';
+  var rate=RATE[band], ltvCap=cond==='new'?0.80:0.70, minDP=Math.round(P*(1-ltvCap)), tenureCap=cond==='new'?60:48;
+  state={P:P,I:I,D:D,band:band,rate:rate,ltvCap:ltvCap,minDP:minDP,tenureCap:tenureCap,
+         DP:minDP,T:tenureCap,takaful:false,score:SCORE[band]};
+  setTimeout(function(){ setStep(2); render(); }, 1300);
+}
+function applyFix(dp,t){ if(dp!=null)state.DP=dp; if(t!=null)state.T=t; render(); }
+function doAct(a){var p=a.split(':'); if(p[1]==='dp')applyFix(+p[2],null); else applyFix(null,+p[2]);}
+function toggleTk(){ state.takaful=!state.takaful; render(); }
+
+// personalised recommendation: shortest comfortable term at min down payment (lowest total cost while affordable)
+function recommend(s){
+  var F=s.P-s.minDP, comfort=0.40*s.I-s.D, max=0.50*s.I-s.D, bestT=null, lvl='comfortable';
+  for(var T=12;T<=s.tenureCap;T+=6){ if(monthly(F,s.rate,T)<=comfort){bestT=T;break;} }
+  if(bestT===null){ lvl='within limit'; for(var T2=12;T2<=s.tenureCap;T2+=6){ if(monthly(F,s.rate,T2)<=max){bestT=T2;break;} } }
+  if(bestT===null){
+    var fMax=comfort/(1/s.tenureCap+s.rate/12), dp=Math.min(Math.ceil((s.P-fMax)/500)*500,s.P-500);
+    return {type:'dp',dp:dp,T:s.tenureCap};
+  }
+  return {type:'ok',dp:s.minDP,T:bestT,lvl:lvl};
+}
+
+function render(){
+  var s=state, F=s.P-s.DP;
+  var m=monthly(F,s.rate,s.T), prof=totalProfit(F,s.rate,s.T), total=s.P+prof;
+  var tk=s.takaful?takafulM(s.P):0;
+  var dbr=(m+s.D)/s.I, reqMonthly=0.5*s.I-s.D;
+  var pass = dbr<=0.5 && s.DP>=s.minDP-1 && s.DP<=s.P && s.T<=s.tenureCap;
+  var html='';
+
+  // AECB chip
+  html+='<div class="aecbchip">✓ AECB pulled · score '+s.score+' · '+s.band.charAt(0).toUpperCase()+s.band.slice(1)+'</div>';
+
+  // status
+  if(pass){
+    html+='<div class="ok">✓ Pre-approved (conditional). DBR '+(dbr*100).toFixed(1)+'% — within the 50% CBUAE cap. Decision returned in &lt; 3 min in production.</div>';
+  } else {
+    var nudge='';
+    if(s.DP<s.minDP-1) nudge+=fixRow('A '+cond+' car needs at least <b>'+fmt(s.minDP)+'</b> down ('+Math.round((1-s.ltvCap)*100)+'%, CBUAE).','Set '+fmt(s.minDP),'s:dp:'+s.minDP);
+    if(dbr>0.5){
+      var denom=reqMonthly-F*s.rate/12, tFix=denom>0?Math.ceil(F/denom):9999;
+      if(tFix<=s.tenureCap) nudge+=fixRow('Extend tenure to <b>'+tFix+' months</b> → '+fmt(monthly(F,s.rate,tFix))+'/mo.','Apply','s:t:'+tFix);
+      var fMax=reqMonthly/(1/s.T+s.rate/12), dpFix=Math.ceil((s.P-fMax)/100)*100;
+      if(dpFix>=s.minDP&&dpFix<s.P) nudge+=fixRow('Increase down payment to <b>'+fmt(dpFix)+'</b> → '+fmt(monthly(s.P-dpFix,s.rate,s.T))+'/mo.','Apply','s:dp:'+dpFix);
+    }
+    html+='<div class="nudge"><h4>⚠ Not approvable as set — here\'s how to qualify</h4>'+nudge+'</div>';
+  }
+
+  // Sara's personalised recommendation
+  var r=recommend(s);
+  if(r.type==='ok'){
+    var profR=totalProfit(s.P-r.dp,s.rate,r.T), mR=monthly(s.P-r.dp,s.rate,r.T), dbrR=(mR+s.D)/s.I;
+    var saving=prof-profR, msg;
+    if(r.T<s.T && saving>200) msg='You\'re seeing the lowest-instalment option ('+s.T+' mo). For your income you can comfortably afford a shorter <b>'+r.T+'-month</b> term — that cuts total profit by <b>'+fmt(saving)+'</b> while keeping DBR at '+(dbrR*100).toFixed(0)+'%.';
+    else msg='At '+fmt(r.dp)+' down over <b>'+r.T+' months</b>, your instalment is '+fmt(mR)+'/mo and DBR sits at '+(dbrR*100).toFixed(0)+'% — '+r.lvl+' for your income.';
+    html+='<div class="rec"><h4>✦ SARA\'S RECOMMENDATION FOR YOU</h4>'
+        +'<div class="plan">'+fmt(r.dp)+' down · '+r.T+' months · '+fmt(mR)+'/mo</div>'
+        +'<p>'+msg+'</p><button onclick="applyFix('+r.dp+','+r.T+')">Apply Sara\'s plan</button></div>';
+  } else {
+    var mR2=monthly(s.P-r.dp,s.rate,r.T);
+    html+='<div class="rec"><h4>✦ SARA\'S RECOMMENDATION FOR YOU</h4>'
+        +'<div class="plan">Put '+fmt(r.dp)+' down · '+r.T+' months</div>'
+        +'<p>On your current income this is the structure that brings the instalment ('+fmt(mR2)+'/mo) within a comfortable range. A larger deposit lowers it further.</p>'
+        +'<button onclick="applyFix('+r.dp+','+r.T+')">Apply Sara\'s plan</button></div>';
+  }
+
+  // offer card
+  html+='<div class="offer"><div class="top"><div class="ttl">Your Murabaha offer</div>'
+      +'<div class="st">'+(cond==='new'?'New':'Used')+' vehicle · '+s.band.charAt(0).toUpperCase()+s.band.slice(1)+' · profit rate '+(s.rate*100).toFixed(2)+'% p.a. (fixed)</div></div>'
+      +'<div class="body">'
+      +'<div class="big">'+fmt(m+tk)+'<small> / month × '+s.T+' mo</small></div>'
+      +(tk?'<div class="tkline">includes Takaful '+fmt(tk)+'/mo · Murabaha instalment '+fmt(m)+'</div>':'');
+  // sliders
+  html+='<div class="sliders">'
+      +slider('Down payment','dp',s.DP,s.minDP,Math.round(s.P*0.6),500,fmt(s.DP)+' ('+Math.round(s.DP/s.P*100)+'%)')
+      +slider('Tenure (months)','t',s.T,12,s.tenureCap,6,s.T+' months')
+      +'</div>';
+  // takaful toggle
+  html+='<div class="takaful"><div class="lab"><b>Add Takaful</b><span>Sharia-compliant motor cover · est. '+fmt(takafulM(s.P))+'/mo</span></div>'
+      +'<button class="sw'+(s.takaful?' on':'')+'" onclick="toggleTk()"></button></div>';
+  // dbr meter
+  var dbrColor=dbr<=0.35?'#2E9E6E':(dbr<=0.5?'#6D4AEF':'#C95E80'), w=Math.min(dbr*200,100);
+  html+='<div class="dbr"><div class="slh" style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;"><span>Debt Burden Ratio</span><span style="color:'+dbrColor+'">'+(dbr*100).toFixed(1)+'%</span></div>'
+      +'<div class="bar"><div class="fill" style="width:'+w+'%;background:'+dbrColor+'"></div><div class="cap"></div></div>'
+      +'<div class="lab"><span>0%</span><span>CBUAE cap 50%</span></div></div>';
+  // breakdown
+  html+='<div class="brk"></div>'+li('Car price (cost)',fmt(s.P))+li('Down payment',fmt(s.DP))
+      +li('Financed amount',fmt(F))+li('Total profit (fixed)',fmt(prof))+li('Total Murabaha price',fmt(total),true)
+      +'<div style="font-size:11px;color:var(--muted);margin-top:8px;">🔒 Your profit is <b>fixed today and will never increase</b> — including if a payment is late.</div>'
+      +'</div></div>';
+
+  // early settlement (ibra')
+  var sN=s.settleN||Math.round(s.T/2); if(sN>=s.T)sN=s.T-1; if(sN<1)sN=1;
+  var paid=m*sN, outstanding=(F+prof)-paid, unearned=prof*(s.T-sN)/s.T, ib=Math.round(unearned), settle=Math.round(outstanding-ib);
+  html+='<div class="settle"><h4>Thinking of paying off early?</h4>'
+      +'<div class="sl"><div style="font-size:12px;font-weight:700;margin-bottom:5px;">Settle after <span id="d_sn" style="color:var(--green)">'+sN+' months</span></div><input type="range" id="r_sn" min="6" max="'+(s.T-6)+'" step="6" value="'+sN+'"></div>'
+      +'<div class="res"><span>Outstanding balance</span><b>'+fmt(outstanding)+'</b></div>'
+      +'<div class="res"><span>Estimated ibra\' rebate (unearned profit)</span><span class="ib">− '+fmt(ib)+'</span></div>'
+      +'<div class="res" style="border-top:1px solid #ddd6f5;margin-top:3px;padding-top:5px;"><span><b>You\'d pay ≈</b></span><b>'+fmt(settle)+'</b></div>'
+      +'<div style="font-size:10px;color:var(--muted);margin-top:5px;">Ibra\' (rebate on unearned profit) is granted at Mal\'s discretion — shown transparently, never contractually guaranteed.</div></div>';
+
+  // sharia panel
+  html+='<div class="sharia"><h3>HOW THIS STAYS SHARIA-COMPLIANT</h3>'
+      +gate('Wa\'d','You first sign a promise to purchase — not yet a sale.')
+      +gate('Ownership','Mal buys the car and owns it before reselling to you (no sale of what we don\'t own).')
+      +gate('Cost-plus','Profit is fixed &amp; disclosed above — never interest, never changing over time.')
+      +gate('Late fees','Any late charge goes to charity under our Sharia board — Mal never profits from it.')
+      +gate('Takaful','Optional cover is Takaful (Islamic), not conventional insurance.')+'</div>';
+
+  // reasoning
+  html+='<div class="reason"><b>How I worked this out</b>\n'
+      +'• AECB score '+s.score+' → '+s.band+' band → profit rate '+(s.rate*100).toFixed(2)+'%\n'
+      +'• LTV cap '+(s.ltvCap*100)+'% ('+cond+') → min down '+fmt(s.minDP)+'\n'
+      +'• Financed '+fmt(F)+' × '+(s.rate*100).toFixed(2)+'% × '+(s.T/12).toFixed(2)+' yr = profit '+fmt(prof)+'\n'
+      +'• Instalment ('+fmt(F)+' + '+fmt(prof)+') ÷ '+s.T+' = '+fmt(m)+'\n'
+      +'• DBR ('+fmt(m)+' + '+fmt(s.D)+') ÷ '+fmt(s.I)+' = '+(dbr*100).toFixed(1)+'% '+(dbr<=0.5?'✓':'✗ (cap 50%)')+'</div>';
+
+  document.getElementById('result').innerHTML=html;
+  bindSliders();
+}
+
+function slider(label,key,val,min,max,step,disp){
+  return '<div class="sl"><div class="slh"><span>'+label+'</span><span id="d_'+key+'">'+disp+'</span></div>'
+    +'<input type="range" id="r_'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></div>';
+}
+function bindSliders(){
+  var rd=document.getElementById('r_dp'),rt=document.getElementById('r_t'),rs=document.getElementById('r_sn');
+  if(rd)rd.oninput=function(){state.DP=+rd.value;render();};
+  if(rt)rt.oninput=function(){state.T=+rt.value; if(state.settleN>=state.T)state.settleN=state.T-6; render();};
+  if(rs)rs.oninput=function(){state.settleN=+rs.value;render();};
+}
+function li(k,v,tot){return '<div class="li'+(tot?' tot':'')+'"><span>'+k+'</span><b>'+v+'</b></div>';}
+function gate(t,d){return '<div class="gate"><span class="ck">✓</span><span><b>'+t+'</b> — '+d+'</span></div>';}
+function fixRow(txt,btn,act){return '<div class="fix"><span>'+txt+'</span><button onclick="doAct(\''+act+'\')">'+btn+'</button></div>';}
+</script>
+</body></html>
